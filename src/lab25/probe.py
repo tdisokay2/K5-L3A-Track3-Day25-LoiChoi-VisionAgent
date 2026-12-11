@@ -21,8 +21,39 @@ def convert_with(raw_box, img_w: int, img_h: int, scale: str, order: str) -> lis
     order: "xyxy" ([x1,y1,x2,y2]) | "yxyx" ([y1,x1,y2,x2])
     Kết quả: sắp xếp lại để min < max, clip vào [0, 1000], làm tròn 1 chữ số thập phân.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: convert_with")
+    if not isinstance(raw_box, (list, tuple)) or len(raw_box) != 4:
+        raise ValueError("raw_box must be a list/tuple of 4 numbers")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in raw_box):
+        raise ValueError("raw_box elements must be numbers")
+
+    a, b, c, d = map(float, raw_box)
+    if order == "xyxy":
+        x1, y1, x2, y2 = a, b, c, d
+    elif order == "yxyx":
+        y1, x1, y2, x2 = a, b, c, d
+    else:
+        raise ValueError(f"Unsupported order: {order!r}")
+
+    if scale == "norm1000":
+        pass
+    elif scale == "relative01":
+        x1, y1, x2, y2 = x1 * 1000.0, y1 * 1000.0, x2 * 1000.0, y2 * 1000.0
+    elif scale == "absolute_pixels":
+        if img_w <= 0 or img_h <= 0:
+            raise ValueError(f"Invalid image dimensions: ({img_w}, {img_h})")
+        x1, x2 = x1 * 1000.0 / img_w, x2 * 1000.0 / img_w
+        y1, y2 = y1 * 1000.0 / img_h, y2 * 1000.0 / img_h
+    else:
+        raise ValueError(f"Unsupported scale: {scale!r}")
+
+    xmin, xmax = sorted((x1, x2))
+    ymin, ymax = sorted((y1, y2))
+    return [
+        round(max(0.0, min(1000.0, xmin)), 1),
+        round(max(0.0, min(1000.0, ymin)), 1),
+        round(max(0.0, min(1000.0, xmax)), 1),
+        round(max(0.0, min(1000.0, ymax)), 1),
+    ]
 
 
 def infer_convention(samples: list[dict]) -> dict:
@@ -33,8 +64,40 @@ def infer_convention(samples: list[dict]) -> dict:
     Trả về: {"inferred_scale", "inferred_order", "mean_iou", "hypotheses": [{scale, order, mean_iou}, ...]}
     Tie-break: ưu tiên thứ tự trong SCALES rồi ORDERS (norm1000/xyxy trước).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: infer_convention")
+    valid = [
+        s for s in samples
+        if s.get("raw_box") is not None and s.get("gold_box_norm1000") is not None
+    ]
+    hypotheses: list[dict] = []
+    best: dict | None = None
+    best_raw = -1.0
+
+    for scale in SCALES:
+        for order in ORDERS:
+            if valid:
+                ious = [
+                    iou(
+                        convert_with(s["raw_box"], s["img_w"], s["img_h"], scale, order),
+                        s["gold_box_norm1000"],
+                    )
+                    for s in valid
+                ]
+                raw_mean = sum(ious) / len(ious)
+            else:
+                raw_mean = 0.0
+            entry = {"scale": scale, "order": order, "mean_iou": round(raw_mean, 4)}
+            hypotheses.append(entry)
+            if raw_mean > best_raw:
+                best_raw = raw_mean
+                best = entry
+
+    assert best is not None
+    return {
+        "inferred_scale": best["scale"],
+        "inferred_order": best["order"],
+        "mean_iou": best["mean_iou"],
+        "hypotheses": hypotheses,
+    }
 
 
 def run_probe(client, submission: str | Path, converter) -> dict:

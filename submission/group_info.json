@@ -1,8 +1,8 @@
 {
-  "group_name": "TODO",
+  "group_name": "LoiChoi",
   "members": [
     {"name": "TODO", "student_id": "TODO", "role": "Infra & Sweep Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Data & Probe Lead"},
+    {"name": "Hồ Văn Dũng", "student_id": "2A202603458", "role": "Data & Probe Lead"},
     {"name": "TODO", "student_id": "TODO", "role": "Core Pipeline Lead"},
     {"name": "TODO", "student_id": "TODO", "role": "Stress Test & QA Lead"}
   ]
