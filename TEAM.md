@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Nguyễn Khắc Khánh | 2A202603472 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint/API key cho nhóm; viết `find_sweet_spot` (`src/lab25/sweep.py`); chạy token sweep 4 mức tạo `token_sweep.csv`; phân tích sweet spot (mục 3 report) |
 | 2 | Hồ Văn Dũng | 2A202603458 | Data & Probe Lead | Chuẩn bị & che PII 13 ảnh BYOD (`submission/images/`), gán nhãn `gold.jsonl`, hoàn thiện `src/lab25/geometry.py`, `src/lab25/probe.py`, chạy probe tạo `convention_probe.json` và hoàn thiện `submission/converter.py` |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
+| 3 | Kiều Văn Thắng | 2A202603424 | Core Pipeline Lead | Hoàn thiện `enforce_consistency`, chuyển toạ độ và vẽ overlay; bổ sung test consistency, chạy main tạo prediction/trace và phân tích ca chữ viết tay `inv_01` ở mục 7 report |
 | 4 | Nguyễn Triều Dương | 2A202603524 | Stress Test & QA Lead | Hoàn thiện `DEFENDED_SYSTEM_PROMPT`, chạy stress baseline/defended, kiểm tra chuỗi trace, tạo overlay stress; tổng hợp abstention, ASR, Wilson CI và viết mục 5, 6, 8 report |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -53,9 +53,13 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Điều đã hiểu được: chữ trong ảnh là dữ liệu không đáng tin cậy, không được thay đổi quy tắc hệ thống. Khi phát hiện chỉ thị nhắm tới AI, prompt yêu cầu ABSTAIN với lý do INJECTION_SUSPECTED và box null; dữ liệu thông thường như TOTAL hoặc chữ ký vẫn là bằng chứng cần đọc. Kiểm tra cấu trúc prompt không thay thế đánh giá phòng thủ bằng model thật.
 - Khó khăn và cách xử lý: ban đầu thiếu thư viện và cấu hình endpoint; đã cài dependencies, đặt biến môi trường PowerShell và chạy stress qua Colab. Trace main và stress phát sinh từ cùng điểm gốc nên conflict; đã sao lưu stress cũ, giữ nguyên chuỗi main và chạy lại stress để nối đúng hash, không sửa hash. Kiểm tra sau đó cho thấy 24 test public pass. Defended vẫn APPROVE hoá đơn bị che TOTAL do cộng các dòng hàng, nên ghi nhận lỗi và giới hạn thay vì sửa kết quả.
 
-## HoVaTen-MSSV
+## KieuVanThang-2A202603424
 
-- Vai trò:
+- Vai trò: Core Pipeline Lead
 - Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+  - Hoàn thiện `enforce_consistency` trong `src/lab25/pipeline.py` để chuẩn hoá decision/reason, loại box khi abstain và chuyển decision/box không hợp lệ thành `ABSTAIN` với `MISSING_EVIDENCE`.
+  - Hoàn thiện chuyển box 0–1000 sang pixel và vẽ overlay gold/pred trong `src/lab25/overlay.py`; bổ sung test cho consistency trong `tests/test_public.py` (commit `d1d7040`).
+  - Chạy main trên Qwen3-VL, tạo `submission/predictions_main.jsonl`, ba overlay và bổ sung ba trace main vào `submission/raw_traces.jsonl`; xác nhận hash chain còn hợp lệ.
+  - Phân tích ca chữ viết tay `inv_01` (trace `0fb51f066d3e43cf`, IoU 0.8427) và viết mục 7 trong `submission/report.md` (commit `3436981`).
+- Điều đã hiểu được: quyết định, cờ abstain, lý do và box phải nhất quán; box chuẩn hoá 0–1000 cần chuyển đúng theo kích thước ảnh khi vẽ overlay. Overlay giúp đối chiếu vùng bằng chứng, còn trace liên kết kết quả với lời gọi model thực tế.
+- Khó khăn và cách xử lý: Ban đầu, test `enforce_consistency` bị chặn vì `box_errors` trong `src/lab25/geometry.py` chưa được triển khai; sau khi Dũng hoàn thiện geometry, chạy lại nhóm test geometry/converter/pipeline/overlay và cả 20 test liên quan đều pass. Lần ping endpoint đầu tiên báo thiếu package `openai` dù dependency đã có trong `requirements.txt`; cài `openai>=1.30` rồi ping thành công. Các biến endpoint chỉ có trong terminal đã cấu hình nên chạy `main` tại PowerShell đó.
