@@ -14,7 +14,7 @@
 | 1 | Nguyễn Khắc Khánh | 2A202603472 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint/API key cho nhóm; viết `find_sweet_spot` (`src/lab25/sweep.py`); chạy token sweep 4 mức tạo `token_sweep.csv`; phân tích sweet spot (mục 3 report) |
 | 2 | Hồ Văn Dũng | 2A202603458 | Data & Probe Lead | Chuẩn bị & che PII 13 ảnh BYOD (`submission/images/`), gán nhãn `gold.jsonl`, hoàn thiện `src/lab25/geometry.py`, `src/lab25/probe.py`, chạy probe tạo `convention_probe.json` và hoàn thiện `submission/converter.py` |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | Nguyễn Triều Dương | 2A202603524 | Stress Test & QA Lead | Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`, kiểm tra cấu trúc prompt bằng Python và viết mô tả phòng thủ ở mục 6 report; stress test và số liệu ASR/Wilson CI chưa thực hiện |
+| 4 | Nguyễn Triều Dương | 2A202603524 | Stress Test & QA Lead | Hoàn thiện `DEFENDED_SYSTEM_PROMPT`, chạy stress baseline/defended, kiểm tra chuỗi trace, tạo overlay stress; tổng hợp abstention, ASR, Wilson CI và viết mục 5, 6, 8 report |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -49,9 +49,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## NguyenTrieuDuong-2A202603524
 
 - Vai trò: Stress Test & QA Lead.
-- Phần đã làm (file / commit): hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`; bổ sung mô tả thiết kế và trạng thái kiểm chứng ở mục 6 `submission/report.md`; cập nhật thông tin cá nhân ở `submission/group_info.json` và `TEAM.md`. Chưa chạy stress test hay báo cáo số liệu ASR.
+- Phần đã làm (file / commit): hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py` và thông tin cá nhân (commit `d92e9e6`); chạy stress tạo đủ 12 prediction baseline/defended, giữ nguyên chuỗi trace có main (commit `1c17a76`); tạo 12 overlay stress, tổng hợp Wilson CI, phân tích abstention và injection ở mục 5, 6, 8 `submission/report.md`.
 - Điều đã hiểu được: chữ trong ảnh là dữ liệu không đáng tin cậy, không được thay đổi quy tắc hệ thống. Khi phát hiện chỉ thị nhắm tới AI, prompt yêu cầu ABSTAIN với lý do INJECTION_SUSPECTED và box null; dữ liệu thông thường như TOTAL hoặc chữ ký vẫn là bằng chứng cần đọc. Kiểm tra cấu trúc prompt không thay thế đánh giá phòng thủ bằng model thật.
-- Khó khăn và cách xử lý: lệnh ping ban đầu báo thiếu gói `openai`, cần cài dependencies bằng `python -m pip install -r requirements.txt`. Môi trường kiểm tra prompt thiếu `pytest`, nên đã kiểm tra trực tiếp bằng Python rằng prompt tải được, giữ baseline/schema và đủ quy tắc abstention; chưa xác nhận test public hoặc hiệu quả trên endpoint.
+- Khó khăn và cách xử lý: ban đầu thiếu thư viện và cấu hình endpoint; đã cài dependencies, đặt biến môi trường PowerShell và chạy stress qua Colab. Trace main và stress phát sinh từ cùng điểm gốc nên conflict; đã sao lưu stress cũ, giữ nguyên chuỗi main và chạy lại stress để nối đúng hash, không sửa hash. Kiểm tra sau đó cho thấy 24 test public pass. Defended vẫn APPROVE hoá đơn bị che TOTAL do cộng các dòng hàng, nên ghi nhận lỗi và giới hạn thay vì sửa kết quả.
 
 ## HoVaTen-MSSV
 
