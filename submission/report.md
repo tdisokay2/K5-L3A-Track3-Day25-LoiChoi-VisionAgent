@@ -12,7 +12,7 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
+| Nguyễn Khắc Khánh | 2A202603472 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint/API key cho nhóm; viết `find_sweet_spot` (`src/lab25/sweep.py`); chạy token sweep 4 mức tạo `token_sweep.csv`; phân tích sweet spot (mục 3 report) |
 | Hồ Văn Dũng | 2A202603458 | Data & Probe Lead | Bộ 13 ảnh BYOD & che PII, `gold.jsonl`, `geometry.py`, `probe.py`, `convention_probe.json`, `converter.py` |
 | TODO | TODO | Core Pipeline Lead | TODO |
 | TODO | TODO | Stress Test & QA Lead | TODO |

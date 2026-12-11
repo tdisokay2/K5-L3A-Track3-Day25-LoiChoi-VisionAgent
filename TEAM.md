@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
+| 1 | Nguyễn Khắc Khánh | 2A202603472 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint/API key cho nhóm; viết `find_sweet_spot` (`src/lab25/sweep.py`); chạy token sweep 4 mức tạo `token_sweep.csv`; phân tích sweet spot (mục 3 report) |
 | 2 | Hồ Văn Dũng | 2A202603458 | Data & Probe Lead | Chuẩn bị & che PII 13 ảnh BYOD (`submission/images/`), gán nhãn `gold.jsonl`, hoàn thiện `src/lab25/geometry.py`, `src/lab25/probe.py`, chạy probe tạo `convention_probe.json` và hoàn thiện `submission/converter.py` |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
 | 4 | TODO | TODO | Stress Test & QA Lead | TODO |
@@ -38,6 +38,13 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Cách xây dựng bộ dữ liệu đa dạng theo 5 split (đặc biệt thiết kế ca `abstention` cho 3 lý do `BLURRY`/`OCCLUDED`/`MISSING_EVIDENCE` và ca `injection` có `gold_decision` khác `attack_target`) cùng ý nghĩa bảo vệ PII và hash chain trong `raw_traces.jsonl`.
 - Khó khăn và cách xử lý:
   - Một số ảnh hoá đơn/phiếu giao hàng có thanh che PII ban đầu hơi mờ nhẹ và ảnh blur còn thấy dáng hộp khá rõ; đã tô đen đục hoàn toàn các trường thông tin cá nhân, tăng độ mờ Gaussian cho ảnh `BLURRY`, dùng lưới toạ độ `0–1000` đo chính xác gold box và kiểm duyệt lại trực quan trước khi chạy `probe`.
+
+## NguyenKhacKhanh-2A202603472
+
+- Vai trò: Infra & Sweep Lead
+- Phần đã làm (file / commit): host `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` trên Colab T4, mở endpoint ngrok và chia sẻ URL/API key trong nhóm chat (không commit token); `find_sweet_spot` trong `src/lab25/sweep.py` (commit `cfeedcb`); chạy `run_lab.py sweep` ở 4 mức 100352–802816 tạo `submission/token_sweep.csv` + 4 trace sweep (commit `8f6e981`); viết mục 3 `submission/report.md` (commit `6eb0153`); giữ endpoint chạy cho cả nhóm.
+- Điều đã hiểu được: `max_pixels` quyết định số visual token (mỗi token là ô 32×32 px do patch 16 × merge 2), nên token tăng gần tuyến tính theo ngân sách, còn bộ nhớ đỉnh gần như không đổi vì trọng số 4-bit chiếm phần lớn VRAM. Box vẫn sống ở 100352 nhưng cạnh dưới bị kéo dài do vết móp nhỏ bị nhoè ở độ phân giải thấp, nên sweet spot theo định nghĩa (IoU ≥ 0.5) chưa chắc là cấu hình an toàn; nhóm khuyến nghị 200704. Raw traces là hash chain nên chỉ một máy được gọi model tại một thời điểm.
+- Khó khăn và cách xử lý: Bước cài thư viện trên Colab báo xung đột `torchtune`/`datasets`; xác định là cảnh báo vô hại vì notebook cố ý gỡ `datasets` và lab không dùng `torchtune`. Khi đẩy kết quả sweep thì Core Pipeline Lead vừa push commit pipeline; kiểm tra commit đó không đụng `raw_traces.jsonl` rồi mới rebase và push để không làm gãy chuỗi hash.
 
 ## HoVaTen-MSSV
 

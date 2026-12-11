@@ -1,7 +1,7 @@
 {
   "group_name": "LoiChoi",
   "members": [
-    {"name": "TODO", "student_id": "TODO", "role": "Infra & Sweep Lead"},
+    {"name": "Nguyễn Khắc Khánh", "student_id": "2A202603472", "role": "Infra & Sweep Lead"},
     {"name": "Hồ Văn Dũng", "student_id": "2A202603458", "role": "Data & Probe Lead"},
     {"name": "Kiều Văn Thắng", "student_id": "2A202603424", "role": "Core Pipeline Lead"},
     {"name": "TODO", "student_id": "TODO", "role": "Stress Test & QA Lead"}
