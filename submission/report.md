@@ -50,9 +50,25 @@ Chạy `python src/run_lab.py probe` trên 3 ảnh tập `probe` qua endpoint `Q
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Chạy `python src/run_lab.py sweep` trên `sweep_damage.jpg` (1152×864, gold box `[535, 665, 638, 780]`, vùng móp chiếm ~1,2% ảnh), cùng một prompt (`prompt_sha256` giống nhau ở cả 4 trace), chỉ đổi `max_pixels` qua `extra_body`. `visual_tokens`, `latency_ms`, `peak_memory_mb` lấy từ `lab25_metrics` do server Colab T4 trả về.
+
+| max_pixels | visual_tokens | latency_ms | peak_memory_mb | pred_box_norm1000 | IoU | box_survived | trace_id |
+|---|---|---|---|---|---|---|---|
+| 100352 | 88 | 3872.0 | 2875.4 | `[533, 674, 645, 838]` | 0.5658 | True | `c895d297a7434308` |
+| 200704 | 192 | 3380.9 | 2903.7 | `[539, 677, 634, 775]` | 0.7860 | True | `6fe1a02ea26044c2` |
+| 401408 | 374 | 3534.8 | 2953.3 | `[537, 672, 635, 772]` | 0.8274 | True | `d451a11660234724` |
+| 802816 | 768 | 4522.2 | 3074.1 | `[537, 670, 636, 773]` | 0.8609 | True | `1ea82c4d3b4742e8` |
+
+**Nhận xét:**
+
+- **Visual tokens** tăng gần tuyến tính theo `max_pixels` (88 → 192 → 374 → 768, mỗi lần gấp đôi ngân sách thì token gần gấp đôi). Mỗi token ứng với một ô 32×32 px (patch 16 × merge 2); số token hơi thấp hơn `max_pixels / 1024` vì server làm tròn từng chiều về bội số 32 theo tỉ lệ khung 4:3.
+- **Bộ nhớ đỉnh** chỉ tăng ~200 MB (2875 → 3074 MB) trên toàn dải; phần lớn VRAM là trọng số 4-bit cố định, nên ngân sách ảnh không phải nút thắt bộ nhớ ở ảnh đơn.
+- **Latency** gần như phẳng ở 3 mức thấp (3.4–3.9 s) rồi tăng ~1 s ở 802816 (4.5 s). Mức 100352 chậm hơn 200704 dù ít token hơn; đây là nhiễu đo với N=1 (lời gọi đầu tiên của lượt sweep, thời gian sinh text và hàng đợi server chiếm phần lớn), không phải xu hướng.
+- **Chất lượng box** tăng đơn điệu: IoU 0.566 → 0.786 → 0.827 → 0.861. Ở 100352 (88 token) model vẫn tìm đúng vùng móp — cạnh trái/phải/trên lệch ≤ 9 đơn vị — nhưng cạnh dưới kéo dài tới 838 so với gold 780, tức box cao hơn ~50%. Ở độ phân giải thấp, ranh giới dưới của vết móp nhỏ bị nhoè nên model khoanh rộng ra. Từ 200704 trở lên cạnh dưới về 772–775, khớp gold.
+
+**Sweet spot = `100352`** — mức `max_pixels` thấp nhất mà box còn sống (IoU 0.5658 ≥ 0.5), theo `find_sweet_spot`. Tuy nhiên biên an toàn ở mức này rất mỏng (chỉ hơn ngưỡng 0.07) và chỉ đo trên 1 ảnh, 1 lần chạy. Khuyến nghị thực tế của nhóm là **200704**: IoU 0.786, gấp đôi token nhưng latency và bộ nhớ không tăng đáng kể, đủ dư cho vết hư nhỏ hơn hoặc ảnh khó hơn. Mức 401408/802816 chỉ thêm 0.04–0.07 IoU với chi phí token gấp 2–4 lần.
+
+Main và stress không gửi `max_pixels`, nên các prediction ở mục 4–7 chạy ở mặc định của notebook (`401408`); sweet spot ở đây là khuyến nghị cấu hình, không được áp vào các lần chạy đó.
 
 ## 4. Region IoU & Decision Accuracy
 
