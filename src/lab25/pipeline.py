@@ -42,8 +42,70 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    decision = normalize_decision(fields.get("decision"))
+    fixes = []
+    rationale = fields.get("rationale")
+    if not isinstance(rationale, str):
+        rationale = ""
+
+    model_abstains = fields.get("abstain") is True or decision == "ABSTAIN"
+    if model_abstains:
+        if decision != "ABSTAIN":
+            fixes.append("Decision normalized to ABSTAIN.")
+        if fields.get("abstain") is not True:
+            fixes.append("Abstain flag normalized to true.")
+
+        reason = normalize_reason(fields.get("abstain_reason"))
+        if reason not in ABSTAIN_REASONS:
+            reason = "MISSING_EVIDENCE"
+            fixes.append("Invalid or missing abstain reason replaced with MISSING_EVIDENCE.")
+        if box_norm1000 is not None:
+            fixes.append("Box removed because the prediction abstained.")
+
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": reason,
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "; ".join(fixes) or None,
+        }
+
+    if decision not in ("APPROVE", "REJECT"):
+        fixes.append("Invalid or missing decision; prediction changed to ABSTAIN.")
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": "MISSING_EVIDENCE",
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "; ".join(fixes),
+        }
+
+    if fields.get("abstain_reason") is not None:
+        fixes.append("Abstain reason removed from a non-abstaining prediction.")
+
+    errors = box_errors(box_norm1000)
+    if errors:
+        fixes.append("Invalid or missing evidence box; prediction changed to ABSTAIN: "
+                     + ", ".join(errors))
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": "MISSING_EVIDENCE",
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "; ".join(fixes),
+        }
+
+    return {
+        "decision": decision,
+        "abstain": False,
+        "abstain_reason": None,
+        "box_norm1000": [int(round(value)) for value in box_norm1000],
+        "rationale": rationale,
+        "consistency_fix": "; ".join(fixes) or None,
+    }
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:

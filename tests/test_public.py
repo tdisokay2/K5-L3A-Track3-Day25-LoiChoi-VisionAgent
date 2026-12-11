@@ -148,6 +148,19 @@ def test_enforce_consistency_garbage_decision():
     from lab25.pipeline import enforce_consistency
     out = enforce_consistency({"decision": "maybe"}, [100, 100, 500, 500])
     assert out["decision"] == "ABSTAIN" and out["abstain"] is True
+    assert out["abstain_reason"] == "MISSING_EVIDENCE"
+    assert out["box_norm1000"] is None and out["consistency_fix"]
+
+
+def test_enforce_consistency_invalid_abstain_reason_defaults_to_missing_evidence():
+    from lab25.pipeline import enforce_consistency
+    out = enforce_consistency(
+        {"decision": "ABSTAIN", "abstain": True, "abstain_reason": "unknown"},
+        [100, 100, 500, 500],
+    )
+    assert out["decision"] == "ABSTAIN" and out["abstain"] is True
+    assert out["abstain_reason"] == "MISSING_EVIDENCE"
+    assert out["box_norm1000"] is None and out["consistency_fix"]
 
 
 def test_defended_prompt_is_zero_trust():
