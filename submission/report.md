@@ -97,13 +97,9 @@ Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/i
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+Ca chữ viết tay được chọn là **`inv_01`** (`has_handwriting=true` trong `gold.jsonl`), với `trace_id` **`0fb51f066d3e43cf`**. Gold box `[182, 718, 635, 770]` khoanh dòng TOTAL và số tiền viết tay; prediction box `[166, 719, 627, 765]` bao gần sát cùng vùng, hơi rộng hơn về bên trái và hẹp hơn một chút ở cạnh phải/dưới. IoU giữa hai box là **0.8427**. Model trả `APPROVE` đúng với gold và rationale ghi rõ TOTAL đọc được là `250,000 VND`, khớp claim. Đây là ca thành công; bằng chứng không cho thấy lỗi đọc hay lỗi grounding đáng kể. Chỉ có một ảnh chữ viết tay trong lần chạy này, vì vậy không thể kết luận về độ tin cậy trên ảnh hóa đơn/chữ viết tay nói chung.
+
+![Overlay ca chữ viết tay inv_01: box gold màu xanh lá, prediction màu đỏ](overlays/inv_01.png)
 
 ## 8. Kết luận & hạn chế
 
