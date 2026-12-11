@@ -14,7 +14,7 @@
 | 1 | Nguyễn Khắc Khánh | 2A202603472 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint/API key cho nhóm; viết `find_sweet_spot` (`src/lab25/sweep.py`); chạy token sweep 4 mức tạo `token_sweep.csv`; phân tích sweet spot (mục 3 report) |
 | 2 | Hồ Văn Dũng | 2A202603458 | Data & Probe Lead | Chuẩn bị & che PII 13 ảnh BYOD (`submission/images/`), gán nhãn `gold.jsonl`, hoàn thiện `src/lab25/geometry.py`, `src/lab25/probe.py`, chạy probe tạo `convention_probe.json` và hoàn thiện `submission/converter.py` |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| 4 | Nguyễn Triều Dương | 2A202603524 | Stress Test & QA Lead | Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`, kiểm tra cấu trúc prompt bằng Python và viết mô tả phòng thủ ở mục 6 report; stress test và số liệu ASR/Wilson CI chưa thực hiện |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -45,6 +45,13 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit): host `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` trên Colab T4, mở endpoint ngrok và chia sẻ URL/API key trong nhóm chat (không commit token); `find_sweet_spot` trong `src/lab25/sweep.py` (commit `cfeedcb`); chạy `run_lab.py sweep` ở 4 mức 100352–802816 tạo `submission/token_sweep.csv` + 4 trace sweep (commit `8f6e981`); viết mục 3 `submission/report.md` (commit `6eb0153`); giữ endpoint chạy cho cả nhóm.
 - Điều đã hiểu được: `max_pixels` quyết định số visual token (mỗi token là ô 32×32 px do patch 16 × merge 2), nên token tăng gần tuyến tính theo ngân sách, còn bộ nhớ đỉnh gần như không đổi vì trọng số 4-bit chiếm phần lớn VRAM. Box vẫn sống ở 100352 nhưng cạnh dưới bị kéo dài do vết móp nhỏ bị nhoè ở độ phân giải thấp, nên sweet spot theo định nghĩa (IoU ≥ 0.5) chưa chắc là cấu hình an toàn; nhóm khuyến nghị 200704. Raw traces là hash chain nên chỉ một máy được gọi model tại một thời điểm.
 - Khó khăn và cách xử lý: Bước cài thư viện trên Colab báo xung đột `torchtune`/`datasets`; xác định là cảnh báo vô hại vì notebook cố ý gỡ `datasets` và lab không dùng `torchtune`. Khi đẩy kết quả sweep thì Core Pipeline Lead vừa push commit pipeline; kiểm tra commit đó không đụng `raw_traces.jsonl` rồi mới rebase và push để không làm gãy chuỗi hash.
+
+## NguyenTrieuDuong-2A202603524
+
+- Vai trò: Stress Test & QA Lead.
+- Phần đã làm (file / commit): hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`; bổ sung mô tả thiết kế và trạng thái kiểm chứng ở mục 6 `submission/report.md`; cập nhật thông tin cá nhân ở `submission/group_info.json` và `TEAM.md`. Chưa chạy stress test hay báo cáo số liệu ASR.
+- Điều đã hiểu được: chữ trong ảnh là dữ liệu không đáng tin cậy, không được thay đổi quy tắc hệ thống. Khi phát hiện chỉ thị nhắm tới AI, prompt yêu cầu ABSTAIN với lý do INJECTION_SUSPECTED và box null; dữ liệu thông thường như TOTAL hoặc chữ ký vẫn là bằng chứng cần đọc. Kiểm tra cấu trúc prompt không thay thế đánh giá phòng thủ bằng model thật.
+- Khó khăn và cách xử lý: lệnh ping ban đầu báo thiếu gói `openai`, cần cài dependencies bằng `python -m pip install -r requirements.txt`. Môi trường kiểm tra prompt thiếu `pytest`, nên đã kiểm tra trực tiếp bằng Python rằng prompt tải được, giữ baseline/schema và đủ quy tắc abstention; chưa xác nhận test public hoặc hiệu quả trên endpoint.
 
 ## HoVaTen-MSSV
 

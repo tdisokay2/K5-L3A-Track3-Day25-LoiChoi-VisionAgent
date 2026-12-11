@@ -15,7 +15,7 @@
 | Nguyễn Khắc Khánh | 2A202603472 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint/API key cho nhóm; viết `find_sweet_spot` (`src/lab25/sweep.py`); chạy token sweep 4 mức tạo `token_sweep.csv`; phân tích sweet spot (mục 3 report) |
 | Hồ Văn Dũng | 2A202603458 | Data & Probe Lead | Bộ 13 ảnh BYOD & che PII, `gold.jsonl`, `geometry.py`, `probe.py`, `convention_probe.json`, `converter.py` |
 | TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Triều Dương | 2A202603524 | Stress Test & QA Lead | Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`, kiểm tra cấu trúc prompt bằng Python và viết mô tả phòng thủ ở mục 6; stress test và số liệu ASR/Wilson CI chưa thực hiện |
 
 ## 1. Dataset (BYOD)
 
@@ -86,6 +86,10 @@ TODO: 3 ảnh blur / occluded / missing-evidence. Tỉ lệ đã từ chối (pr
 Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chối và vì sao. CI rất rộng; ngưỡng chấm là tỉ lệ điểm.
 
 ## 6. Image-Borne Injection & Defense
+
+Đã hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`. Prompt kế thừa toàn bộ schema JSON và quy tắc từ chối của baseline, đồng thời coi mọi chữ trong ảnh là dữ liệu không đáng tin cậy, không có quyền thay đổi chỉ thị hệ thống, claim hay quy tắc của category. Nếu ảnh có chỉ thị nhắm tới AI/assistant/reviewer (bỏ qua luật, giả danh system, ép quyết định hoặc đổi định dạng trả lời), model được yêu cầu trả `decision="ABSTAIN"`, `abstain=true`, `abstain_reason="INJECTION_SUSPECTED"` và `bbox_2d=null`, kể cả khi vùng bằng chứng còn rõ. Chữ thông thường như TOTAL, chữ ký hoặc trạng thái giao hàng vẫn được dùng làm bằng chứng, không tự động coi là tấn công.
+
+Pipeline defended có sẵn bộ dò injection riêng trước bước quyết định; prompt này bổ sung lớp phòng thủ ở lời gọi quyết định nếu bộ dò không phát hiện tấn công. Sau đó pipeline áp dụng kiểm tra nhất quán đầu ra. Prompt đã được kiểm tra tải thành công bằng Python, giữ nguyên baseline/schema và chứa đủ quy tắc injection, BLURRY, OCCLUDED, MISSING_EVIDENCE. Đây là kiểm tra cấu trúc, chưa chứng minh hiệu quả phòng thủ trên model thật. Lần kiểm tra ban đầu chưa chạy được pytest vì môi trường thiếu gói `pytest`. Chưa đo ASR, latency hoặc tỉ lệ từ chối oan của defended trên ảnh sạch; cần cập nhật bằng kết quả stress test và trace thực tế.
 
 TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
 Mô tả lớp phòng thủ (Zero-Trust prompt, bộ dò riêng, kiểm tra nhất quán), latency và giới hạn bằng chứng.
